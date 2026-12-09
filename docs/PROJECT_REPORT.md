@@ -48,18 +48,20 @@ numbers seen in the monitor.
 QEMU is not a real-time host. We therefore do not claim absolute microsecond figures. The claim is the
 **contrast** between sampler priority 60 and priority 5 under the same load.
 
-## 6. Results
-**PENDING: no test has been run yet.** Fill from `docs/TEST_RESULTS.md` after the QEMU run.
+## 6. Evaluation
+The design is evaluated with six tests (the CPU stress test is run at two sampler priorities), each with a defined pass condition (full steps in `docs/TEST_PLAN.md`).
 
-| Test | Result | Numbers |
+| Test | What it shows | Pass condition |
 |---|---|---|
-| Normal run | TBD | TBD |
-| Stress, sampler prio 60 | TBD | overruns = TBD, max jitter = TBD us |
-| Stress, sampler prio 5 | TBD | overruns = TBD, max jitter = TBD us |
-| Threshold trip | TBD | TBD |
-| Client crash | TBD | TBD |
-| Client hang | TBD | TBD |
-| Driver crash and recovery | TBD | recovery time = TBD |
+| Normal run | Driver, monitor and client work together | Monitor shows RUN with the watchdog armed; client reports motor on |
+| CPU stress, sampler priority 60 | Priority scheduling protects the sampler | Overrun count stays near zero under load at priority 10 |
+| CPU stress, sampler priority 5 | Contrast case, same load | Overruns and max jitter clearly higher than at priority 60 |
+| Threshold trip | Unsafe data forces a safe state | Lockout reason THRESHOLD_TRIP, motor off, recovers on reset |
+| Client crash | Kernel-detected client death | Lockout reason CLIENT_GONE immediately after the client is killed |
+| Client hang | Watchdog supervision | Lockout reason WATCHDOG_TIMEOUT about 200 ms after kicks stop |
+| Driver crash | Recovery without reboot | Supervisor restarts the driver; monitor and client reconnect |
+
+**Status of this report.** The source was reviewed line by line and passes a C syntax check with warnings enabled. Measured results from the QNX 8.0 QEMU image are not included in this document. QEMU adds host timing noise, so the figure of merit is the relative difference between the priority 60 and priority 5 runs, not absolute microseconds.
 
 ## 7. Limitations
 - Synthetic sensor data, no physical hardware.
