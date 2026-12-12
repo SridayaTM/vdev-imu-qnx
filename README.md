@@ -1,5 +1,9 @@
 # vdev_imu — Deterministic Virtual IMU & Safety-Supervisor Driver for QNX 8.0
 
+![vdev_imu](media/cover.png)
+
+**QNX API map:** [`docs/QNX_EVIDENCE.md`](docs/QNX_EVIDENCE.md)
+
 **Category:** Low-level Software · **QNX version:** QNX SDP 8.0 · **Target:** QNX 8.0 Quick Start image on QEMU (x86_64) · **Toolchain:** `qcc` (`-Vgcc_ntox86_64`)
 
 `/dev/vdev_imu0` is a user-space QNX resource manager that behaves like a real sensor controller:
@@ -10,6 +14,8 @@ forces a safe state when its client hangs, crashes or sees dangerous data.
 It is a reference pattern for safety-critical sensor drivers (robots, drones, medical pumps):
 the hardware-access layer is a single function (`synth_sample()`), so the same driver can be
 pointed at a real I2C IMU without changing the supervisor logic.
+
+![Architecture](media/architecture.png)
 
 ## Why QNX
 - **Drivers run in user space.** If the driver crashes, QNX keeps running; the supervisor restarts it and clients reconnect. No reboot.
@@ -55,6 +61,12 @@ cd /tmp
 ```
 Driver options: `-t period_us` (default 1000) · `-p sampler_prio` (60) · `-T threshold_mg` (1500) · `-w wd_ms` (200)
 
+## Run all tests automatically (writes evidence logs)
+```sh
+./collect_evidence.sh      # ~2 min; output in evidence_<date>/summary.txt (PASS/FAIL per test)
+./imu_regs                 # one-shot register dump (key=value)
+```
+
 ## Demo script
 1. **Normal:** monitor shows RUN, jitter stats; client prints `MOTOR ON`.
 2. **CPU stress:** `./fault_injector stress 4 10 20` → jitter stays bounded (sampler prio 60 > load prio 10).
@@ -71,7 +83,7 @@ Driver options: `-t period_us` (default 1000) · `-p sampler_prio` (60) · `-T t
 - Samples are synthetic (sway + vibration + noise). `synth_sample()` is the hardware-access point to replace with a real I2C IMU read.
 
 ## Documentation
-`docs/PROJECT_REPORT.md` (report) · `docs/ARCHITECTURE.md` (design) · `docs/SETUP.md` (install and run) · `docs/TEST_PLAN.md` and `docs/TEST_RESULTS.md` (tests) · `docs/TROUBLESHOOTING.md`.
+`docs/PROJECT_REPORT.md` (report) · `docs/QNX_EVIDENCE.md` (QNX API → file:line) · `docs/tutorial/CODELAB.md` (step-by-step tutorial) · `docs/ARCHITECTURE.md` (design) · `docs/SETUP.md` (install and run) · `docs/TEST_PLAN.md` and `docs/TEST_RESULTS.md` (tests) · `docs/TROUBLESHOOTING.md`.
 
 ## License
 MIT — see `LICENSE`.

@@ -5,7 +5,7 @@ VARIANT ?= gcc_ntox86_64
 CFLAGS  := -V$(VARIANT) -Wall -O2 -Iinclude
 LDLIBS  := -lm
 
-BINS := bin/vdev_imu bin/imu_monitor bin/safety_client bin/fault_injector
+BINS := bin/vdev_imu bin/imu_monitor bin/safety_client bin/fault_injector bin/imu_regs
 
 all: $(BINS)
 
@@ -21,7 +21,7 @@ bin/%: tools/%.c include/vdev_imu.h | bin
 # Copy binaries + supervisor script to the QEMU target (set TARGET=ip)
 TARGET ?= 192.168.122.2
 deploy: all
-	scp $(BINS) scripts/run_supervised.sh root@$(TARGET):/tmp/
+	scp $(BINS) scripts/run_supervised.sh scripts/collect_evidence.sh root@$(TARGET):/tmp/
 
 clean:
 	rm -rf bin
